@@ -57,3 +57,11 @@ def create_interaction(request):
             status=status.HTTP_201_CREATED,
         )
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+@api_view(["GET"])
+def list_leads(request):
+    search = request.query_params.get("q", "").strip()
+    leads = Lead.objects.all().order_by("-created_at")
+    if search:
+        leads = leads.filter(name__icontains=search) | leads.filter(phone_normalized__icontains=search)
+    return Response(LeadSerializer(leads, many=True).data)
