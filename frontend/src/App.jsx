@@ -328,7 +328,7 @@ export default function App() {
         {/* Call Lookup Panel */}
         {activeTab === 'lookup' && (
           <div className="card border-0 shadow-sm rounded-4 mb-3">
-            <div className="card-body p-4">
+            <div className="card-body p-3 p-sm-4">
               <label className="form-label small fw-semibold text-muted text-uppercase mb-2">
                 Incoming Phone Number
               </label>
@@ -451,7 +451,7 @@ export default function App() {
         {/* All Leads Panel */}
         {activeTab === 'leads' && (
           <div className="card border-0 shadow-sm rounded-4">
-            <div className="card-body p-4">
+            <div className="card-body p-3 p-sm-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
@@ -493,14 +493,14 @@ export default function App() {
                     return (
                       <div
                         key={lead.id}
-                        className="d-flex align-items-center justify-content-between p-3 rounded-3 border bg-white"
+                        className="d-flex align-items-center justify-content-between p-2 p-sm-3 rounded-3 border bg-white"
                       >
-                        <div className="d-flex align-items-center gap-3">
+                        <div className="d-flex align-items-center gap-2 gap-sm-3">
                           <div
                             className="rounded-circle d-flex align-items-center justify-content-center fw-bold small"
                             style={{
-                              width: 40,
-                              height: 40,
+                              width: 38,
+                              height: 38,
                               backgroundColor: st.bg,
                               color: st.color,
                               border: `1px solid ${st.border}`,
@@ -509,10 +509,10 @@ export default function App() {
                             {getInitials(lead.name)}
                           </div>
                           <div>
-                            <div className="fw-semibold text-dark lh-sm">
+                            <div className="fw-semibold text-dark lh-sm small">
                               {lead.name}
                             </div>
-                            <small className="text-muted">
+                            <small className="text-muted" style={{ fontSize: '0.75rem' }}>
                               {lead.phone_raw}
                               {lead.location ? ` · ${lead.location}` : ''}
                             </small>
@@ -533,7 +533,7 @@ export default function App() {
                           </span>
                           <button
                             type="button"
-                            className="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
+                            className="btn btn-sm btn-outline-primary rounded-pill px-2 px-sm-3 d-flex align-items-center gap-1"
                             onClick={() => {
                               setActiveTab('lookup')
                               lookupNumber(
@@ -554,60 +554,62 @@ export default function App() {
         )}
       </div>
 
-      {/* INCOMING CALL POPUP OVERLAY (10–20s Ringing Window) */}
+      {/* COMPACT MOBILE-FRIENDLY INCOMING CALL POPUP */}
       {showPopup && result && (
         <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-2 p-sm-3"
           style={{
             backgroundColor: 'rgba(15, 23, 42, 0.65)',
             backdropFilter: 'blur(6px)',
             zIndex: 1050,
-            overflowY: 'auto',
           }}
           onClick={closePopup}
         >
           <div
             className="card border-0 shadow-lg rounded-4 w-100 overflow-hidden"
-            style={{ maxWidth: '500px', maxHeight: '92vh', overflowY: 'auto' }}
+            style={{ maxWidth: '420px', maxHeight: '82vh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Dynamic Ringing Banner */}
-            <div className="px-4 pt-3 pb-3 text-white" style={{ background: bannerColor }}>
+            {/* Compact Ringing Banner */}
+            <div className="px-3 py-2 text-white" style={{ background: bannerColor }}>
               <div className="d-flex align-items-center justify-content-between">
-                <div className="d-flex align-items-center gap-2">
+                <div className="d-flex align-items-center gap-1">
                   {result.status === 'new' ? (
-                    <UserPlus size={18} />
+                    <UserPlus size={15} />
                   ) : (
-                    <PhoneIncoming size={18} />
+                    <PhoneIncoming size={15} />
                   )}
-                  <span className="fw-bold small text-uppercase" style={{ letterSpacing: '0.04em' }}>
-                    {result.status === 'new'
-                      ? 'Incoming Call · NEW'
-                      : 'Incoming Call'}
+                  <span
+                    className="fw-bold text-uppercase"
+                    style={{ fontSize: '0.72rem', letterSpacing: '0.04em' }}
+                  >
+                    {result.status === 'new' ? 'NEW CALLER' : 'Incoming Call'}
                   </span>
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                  <span className="badge rounded-pill bg-white text-dark fw-semibold px-3 py-1 d-flex align-items-center gap-1 shadow-sm">
-                    <Clock size={12} />
-                    {ringTimer > 0 ? `Ringing ${ringTimer}s` : 'Call Ended'}
+                  <span
+                    className="badge rounded-pill bg-white text-dark fw-semibold px-2 py-1 d-flex align-items-center gap-1 shadow-sm"
+                    style={{ fontSize: '0.7rem' }}
+                  >
+                    <Clock size={11} />
+                    {ringTimer > 0 ? `${ringTimer}s` : 'Ended'}
                   </span>
                   <button
                     type="button"
-                    className="btn btn-sm btn-light rounded-circle p-1 d-flex align-items-center justify-content-center border-0"
-                    style={{ width: 28, height: 28 }}
+                    className="btn btn-sm btn-light rounded-circle p-0 d-flex align-items-center justify-content-center border-0"
+                    style={{ width: 24, height: 24 }}
                     onClick={closePopup}
                     aria-label="Close popup"
                   >
-                    <X size={15} />
+                    <X size={14} />
                   </button>
                 </div>
               </div>
 
-              {/* 20s Countdown Progress Bar */}
               <div
-                className="rounded-pill mt-3 overflow-hidden"
-                style={{ height: 5, backgroundColor: 'rgba(255,255,255,0.28)' }}
+                className="rounded-pill mt-2 overflow-hidden"
+                style={{ height: 4, backgroundColor: 'rgba(255,255,255,0.28)' }}
               >
                 <div
                   className="bg-white h-100 rounded-pill"
@@ -616,18 +618,19 @@ export default function App() {
               </div>
             </div>
 
-            {/* Popup Body */}
-            <div className="card-body p-4">
+            {/* Compact Popup Body */}
+            <div className="card-body p-3">
               {result.status === 'existing' ? (
                 <>
                   {/* Caller Identity */}
-                  <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
-                    <div className="d-flex align-items-center gap-3">
+                  <div className="d-flex align-items-center justify-content-between gap-2 mb-2">
+                    <div className="d-flex align-items-center gap-2">
                       <div
-                        className="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-5 flex-shrink-0"
+                        className="rounded-circle d-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                         style={{
-                          width: 54,
-                          height: 54,
+                          width: 42,
+                          height: 42,
+                          fontSize: '0.9rem',
                           backgroundColor: pStyle.bg,
                           color: pStyle.color,
                           border: `2px solid ${pStyle.border}`,
@@ -636,42 +639,45 @@ export default function App() {
                         {getInitials(result.lead.name)}
                       </div>
                       <div>
-                        <h4 className="fw-bold mb-0 lh-sm text-dark">
+                        <h6 className="fw-bold mb-0 lh-sm text-dark">
                           {result.lead.name}
-                        </h4>
-                        <div className="text-muted small">
+                        </h6>
+                        <div className="text-muted" style={{ fontSize: '0.75rem' }}>
                           {result.lead.phone_raw}
                         </div>
                       </div>
                     </div>
 
                     {result.lookup_ms !== undefined && (
-                      <span className="badge rounded-pill bg-light text-dark border px-2 py-1 small">
-                        <Zap size={11} className="text-success me-1" />
+                      <span
+                        className="badge rounded-pill bg-light text-dark border px-2 py-1"
+                        style={{ fontSize: '0.68rem' }}
+                      >
+                        <Zap size={10} className="text-success me-1" />
                         {result.lookup_ms} ms
                       </span>
                     )}
                   </div>
 
-                  {/* At-a-glance Source / Location / Agent */}
-                  <div className="row g-2 mb-3">
+                  {/* Mini Source / Location / Agent */}
+                  <div className="row g-1 mb-2">
                     <div className="col-4">
                       <div
-                        className="rounded-3 p-2 h-100"
+                        className="rounded-3 px-2 py-1 h-100"
                         style={{
                           backgroundColor: pStyle.bg,
                           border: `1px solid ${pStyle.border}`,
                         }}
                       >
                         <div
-                          className="small fw-medium d-flex align-items-center gap-1"
-                          style={{ color: pStyle.color, fontSize: '0.72rem' }}
+                          className="d-flex align-items-center gap-1"
+                          style={{ color: pStyle.color, fontSize: '0.65rem' }}
                         >
-                          <Layers size={11} /> Source
+                          <Layers size={10} /> Source
                         </div>
                         <div
-                          className="fw-bold small text-truncate"
-                          style={{ color: pStyle.color }}
+                          className="fw-bold text-truncate"
+                          style={{ color: pStyle.color, fontSize: '0.75rem' }}
                         >
                           {result.lead.pipeline_source_display ||
                             result.lead.pipeline_source}
@@ -679,27 +685,33 @@ export default function App() {
                       </div>
                     </div>
                     <div className="col-4">
-                      <div className="rounded-3 p-2 bg-light border h-100">
+                      <div className="rounded-3 px-2 py-1 bg-light border h-100">
                         <div
-                          className="small text-muted d-flex align-items-center gap-1"
-                          style={{ fontSize: '0.72rem' }}
+                          className="text-muted d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.65rem' }}
                         >
-                          <MapPin size={11} /> Location
+                          <MapPin size={10} /> Place
                         </div>
-                        <div className="fw-semibold small text-dark text-truncate">
+                        <div
+                          className="fw-semibold text-dark text-truncate"
+                          style={{ fontSize: '0.75rem' }}
+                        >
                           {result.lead.location || '—'}
                         </div>
                       </div>
                     </div>
                     <div className="col-4">
-                      <div className="rounded-3 p-2 bg-light border h-100">
+                      <div className="rounded-3 px-2 py-1 bg-light border h-100">
                         <div
-                          className="small text-muted d-flex align-items-center gap-1"
-                          style={{ fontSize: '0.72rem' }}
+                          className="text-muted d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.65rem' }}
                         >
-                          <UserCheck size={11} /> Agent
+                          <UserCheck size={10} /> Agent
                         </div>
-                        <div className="fw-semibold small text-dark text-truncate">
+                        <div
+                          className="fw-semibold text-dark text-truncate"
+                          style={{ fontSize: '0.75rem' }}
+                        >
                           {result.lead.assigned_agent || '—'}
                         </div>
                       </div>
@@ -708,18 +720,20 @@ export default function App() {
 
                   {/* Quick Opener */}
                   <div
-                    className="rounded-3 p-3 small mb-3 d-flex align-items-start gap-2"
+                    className="rounded-3 p-2 mb-2 d-flex align-items-start gap-2"
                     style={{
                       backgroundColor: '#eff6ff',
-                      borderLeft: '4px solid #2563eb',
+                      borderLeft: '3px solid #2563eb',
                       color: '#1e3a8a',
+                      fontSize: '0.78rem',
+                      lineHeight: 1.35,
                     }}
                   >
-                    <Sparkles size={16} className="flex-shrink-0 mt-1" />
+                    <Sparkles size={14} className="flex-shrink-0 mt-1" />
                     <div>
-                      <strong>Say this:</strong> “Hi {result.lead.name}
+                      <strong>Say:</strong> “Hi {result.lead.name}
                       {result.lead.location ? ` from ${result.lead.location}` : ''}
-                      , calling back regarding your{' '}
+                      , regarding your{' '}
                       {result.lead.pipeline_source_display ||
                         result.lead.pipeline_source}{' '}
                       enquiry
@@ -730,19 +744,25 @@ export default function App() {
                     </div>
                   </div>
 
-                  {/* Parents Row */}
+                  {/* Parents Chips */}
                   {(result.lead.father_name || result.lead.mother_name) && (
-                    <div className="d-flex flex-wrap gap-2 mb-3">
+                    <div className="d-flex flex-wrap gap-1 mb-2">
                       {result.lead.father_name && (
-                        <span className="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal d-flex align-items-center gap-1">
-                          <HeartHandshake size={12} className="text-muted" />
+                        <span
+                          className="badge rounded-pill bg-light text-dark border px-2 py-1 fw-normal d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.72rem' }}
+                        >
+                          <HeartHandshake size={11} className="text-muted" />
                           <span className="text-muted">Father:</span>
                           <strong>{result.lead.father_name}</strong>
                         </span>
                       )}
                       {result.lead.mother_name && (
-                        <span className="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal d-flex align-items-center gap-1">
-                          <HeartHandshake size={12} className="text-muted" />
+                        <span
+                          className="badge rounded-pill bg-light text-dark border px-2 py-1 fw-normal d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.72rem' }}
+                        >
+                          <HeartHandshake size={11} className="text-muted" />
                           <span className="text-muted">Mother:</span>
                           <strong>{result.lead.mother_name}</strong>
                         </span>
@@ -750,28 +770,38 @@ export default function App() {
                     </div>
                   )}
 
-                  {/* Recent History */}
-                  <div className="mb-3">
-                    <div className="fw-semibold small text-dark d-flex align-items-center gap-1 mb-2">
-                      <Clock size={14} className="text-muted" /> Recent History
+                  {/* Scrollable Compact History */}
+                  <div className="mb-2">
+                    <div
+                      className="fw-semibold text-dark d-flex align-items-center gap-1 mb-1"
+                      style={{ fontSize: '0.76rem' }}
+                    >
+                      <Clock size={12} className="text-muted" /> Recent History
                     </div>
                     {!result.recent_interactions ||
                     result.recent_interactions.length === 0 ? (
-                      <div className="rounded-3 bg-light border px-3 py-2 small text-muted">
+                      <div
+                        className="rounded-3 bg-light border px-2 py-1 text-muted"
+                        style={{ fontSize: '0.74rem' }}
+                      >
                         No past call notes yet.
                       </div>
                     ) : (
-                      <div className="d-flex flex-column gap-2">
+                      <div
+                        className="d-flex flex-column gap-1"
+                        style={{ maxHeight: '110px', overflowY: 'auto' }}
+                      >
                         {result.recent_interactions.map((note) => (
                           <div
                             key={note.id}
-                            className="rounded-3 bg-light border px-3 py-2 small"
+                            className="rounded-3 bg-light border px-2 py-1"
+                            style={{ fontSize: '0.74rem' }}
                           >
-                            <div className="d-flex justify-content-between align-items-center mb-1">
+                            <div className="d-flex justify-content-between align-items-center">
                               <span className="fw-semibold text-dark">
                                 {note.agent_name}
                               </span>
-                              <span className="text-muted" style={{ fontSize: '0.75rem' }}>
+                              <span className="text-muted" style={{ fontSize: '0.68rem' }}>
                                 {formatDate(note.created_at)}
                               </span>
                             </div>
@@ -783,12 +813,15 @@ export default function App() {
                   </div>
 
                   {/* Quick Post-Call Note */}
-                  <form onSubmit={handleSaveNote} className="border-top pt-3">
-                    <div className="fw-semibold small text-dark d-flex align-items-center gap-1 mb-2">
-                      <MessageSquarePlus size={14} className="text-primary" />
-                      Add Post-Call Note
+                  <form onSubmit={handleSaveNote} className="border-top pt-2">
+                    <div
+                      className="fw-semibold text-dark d-flex align-items-center gap-1 mb-1"
+                      style={{ fontSize: '0.76rem' }}
+                    >
+                      <MessageSquarePlus size={12} className="text-primary" />
+                      Add Note
                     </div>
-                    <div className="row g-2 mb-2">
+                    <div className="row g-1 mb-2">
                       <div className="col-4">
                         <input
                           type="text"
@@ -822,20 +855,21 @@ export default function App() {
                         className="btn btn-outline-secondary btn-sm rounded-pill px-3 ms-auto d-flex align-items-center gap-1"
                         onClick={closePopup}
                       >
-                        <PhoneOff size={13} /> Dismiss
+                        <PhoneOff size={12} /> Dismiss
                       </button>
                     </div>
                   </form>
                 </>
               ) : (
                 <>
-                  {/* NEW CALLER VIEW */}
-                  <div className="text-center mb-4">
+                  {/* Compact NEW CALLER View */}
+                  <div className="d-flex align-items-center gap-2 mb-2 pb-2 border-bottom">
                     <div
-                      className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-4 mb-2"
+                      className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold flex-shrink-0"
                       style={{
-                        width: 58,
-                        height: 58,
+                        width: 44,
+                        height: 44,
+                        fontSize: '0.75rem',
                         backgroundColor: '#ecfdf5',
                         color: '#059669',
                         border: '2px solid #a7f3d0',
@@ -843,65 +877,67 @@ export default function App() {
                     >
                       NEW
                     </div>
-                    <h4 className="fw-bold mb-1">{result.phone_raw}</h4>
-                    <p className="text-muted small mb-0">
-                      First-time caller — save details after speaking.
-                    </p>
+                    <div>
+                      <h6 className="fw-bold mb-0">{result.phone_raw}</h6>
+                      <small className="text-muted" style={{ fontSize: '0.74rem' }}>
+                        First-time caller — save details below.
+                      </small>
+                    </div>
                   </div>
 
                   <form onSubmit={handleSaveNewLead}>
                     <div className="row g-2">
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
                           Full Name *
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           value={newName}
                           onChange={(e) => setNewName(e.target.value)}
                           required
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
                           Location
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           value={newLocation}
                           onChange={(e) => setNewLocation(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
                           Father&apos;s Name
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           value={newFatherName}
                           onChange={(e) => setNewFatherName(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
                           Mother&apos;s Name
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           value={newMotherName}
                           onChange={(e) => setNewMotherName(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
-                          Source / Pipeline
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
+                          Source
                         </label>
                         <select
-                          className="form-select form-select-sm rounded-3 bg-light border-0 py-2"
+                          className="form-select form-select-sm rounded-3 bg-light border-0"
                           value={newPipeline}
                           onChange={(e) => setNewPipeline(e.target.value)}
                         >
@@ -912,29 +948,29 @@ export default function App() {
                         </select>
                       </div>
                       <div className="col-6">
-                        <label className="form-label small fw-medium mb-1">
+                        <label className="form-label mb-0 fw-medium" style={{ fontSize: '0.73rem' }}>
                           Handled By
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           value={newAgent}
                           onChange={(e) => setNewAgent(e.target.value)}
                         />
                       </div>
                     </div>
 
-                    <div className="d-flex align-items-center gap-2 mt-4">
+                    <div className="d-flex align-items-center gap-2 mt-3">
                       <button
                         type="submit"
-                        className="btn btn-success rounded-pill px-4 fw-semibold"
+                        className="btn btn-success btn-sm rounded-pill px-3 fw-semibold"
                         disabled={leadSaving}
                       >
-                        {leadSaving ? 'Saving...' : 'Save as New Lead'}
+                        {leadSaving ? 'Saving...' : 'Save Lead'}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-outline-secondary rounded-pill px-3 ms-auto"
+                        className="btn btn-outline-secondary btn-sm rounded-pill px-3 ms-auto"
                         onClick={closePopup}
                       >
                         Close
