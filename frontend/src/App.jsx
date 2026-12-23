@@ -49,6 +49,8 @@ export default function App() {
 
   const [newName, setNewName] = useState('')
   const [newLocation, setNewLocation] = useState('')
+  const [newFatherName, setNewFatherName] = useState('')
+  const [newMotherName, setNewMotherName] = useState('')
   const [newPipeline, setNewPipeline] = useState('ads')
   const [newAgent, setNewAgent] = useState('Priya')
   const [leadSaving, setLeadSaving] = useState(false)
@@ -72,7 +74,7 @@ export default function App() {
         setAllLeads(data)
       }
     } catch {
-      setError('Cannot connect to Django server. Make sure it is running on port 8000.')
+      setError('Cannot connect to server. Please try again in a moment.')
     } finally {
       setLeadsLoading(false)
     }
@@ -101,7 +103,7 @@ export default function App() {
         setResult(data)
       }
     } catch {
-      setError('Cannot connect to Django server. Make sure it is running on port 8000.')
+      setError('Cannot connect to server. Please try again in a moment.')
     } finally {
       setLoading(false)
     }
@@ -125,7 +127,7 @@ export default function App() {
       }
       setError('Could not generate an unused number. Try again.')
     } catch {
-      setError('Cannot connect to Django server. Make sure it is running on port 8000.')
+      setError('Cannot connect to server. Please try again in a moment.')
     } finally {
       setLoading(false)
     }
@@ -167,6 +169,8 @@ export default function App() {
           name: newName.trim(),
           phone_raw: result.phone,
           location: newLocation.trim(),
+          father_name: newFatherName.trim(),
+          mother_name: newMotherName.trim(),
           pipeline_source: newPipeline,
           assigned_agent: newAgent.trim(),
         }),
@@ -174,6 +178,8 @@ export default function App() {
       if (res.ok) {
         setNewName('')
         setNewLocation('')
+        setNewFatherName('')
+        setNewMotherName('')
         showToast('New lead saved to database!')
         lookupPhone(result.phone)
         fetchAllLeads(leadSearch)
@@ -371,6 +377,22 @@ export default function App() {
                       placeholder="Location (e.g. Kochi)"
                       value={newLocation}
                       onChange={(e) => setNewLocation(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <input
+                      className="form-control"
+                      placeholder="Father's name"
+                      value={newFatherName}
+                      onChange={(e) => setNewFatherName(e.target.value)}
+                    />
+                  </div>
+                  <div className="col-md-6">
+                    <input
+                      className="form-control"
+                      placeholder="Mother's name"
+                      value={newMotherName}
+                      onChange={(e) => setNewMotherName(e.target.value)}
                     />
                   </div>
                   <div className="col-md-6">
