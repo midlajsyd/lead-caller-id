@@ -14,6 +14,8 @@ import {
   CheckCircle2,
   MessageSquarePlus,
   Zap,
+  Layers,
+  HeartHandshake,
 } from 'lucide-react'
 
 const API_BASE = import.meta.env.VITE_API_BASE || 'http://127.0.0.1:8000/api'
@@ -26,6 +28,21 @@ function formatDate(iso) {
     month: 'short',
     year: 'numeric',
   })
+}
+
+function getInitials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
+function getPipelineStyle(source = '') {
+  const s = source.toLowerCase()
+  if (s.includes('seminar')) return { bg: '#eff6ff', color: '#1d4ed8', border: '#bfdbfe' }
+  if (s.includes('webinar')) return { bg: '#f5f3ff', color: '#6d28d9', border: '#ddd6fe' }
+  if (s.includes('college')) return { bg: '#ecfdf5', color: '#047857', border: '#a7f3d0' }
+  return { bg: '#fff7ed', color: '#c2410c', border: '#fed7aa' }
 }
 
 function makeRandomUnknownPhone() {
@@ -218,22 +235,45 @@ export default function App() {
   }
 
   const timerPct = Math.round((ringTimer / RING_SECONDS) * 100)
-  const timerUrgent = ringTimer <= 5
+  const bannerColor =
+    result?.status === 'new'
+      ? 'linear-gradient(135deg, #059669, #10b981)'
+      : ringTimer <= 5
+      ? 'linear-gradient(135deg, #dc2626, #ef4444)'
+      : ringTimer <= 10
+      ? 'linear-gradient(135deg, #d97706, #f59e0b)'
+      : 'linear-gradient(135deg, #1d4ed8, #2563eb)'
+
+  const pStyle = getPipelineStyle(
+    result?.lead?.pipeline_source_display || result?.lead?.pipeline_source || ''
+  )
 
   return (
-    <div className="min-vh-100 py-4" style={{ backgroundColor: '#f1f5f9' }}>
-      <div className="container" style={{ maxWidth: '720px' }}>
+    <div
+      className="min-vh-100 py-4 px-2"
+      style={{
+        background: 'linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%)',
+        color: '#0f172a',
+      }}
+    >
+      <div className="container" style={{ maxWidth: '700px' }}>
         {/* Header */}
         <div className="d-flex align-items-center justify-content-between mb-4">
           <div className="d-flex align-items-center gap-3">
             <div
-              className="d-flex align-items-center justify-content-center rounded-3 bg-primary text-white shadow-sm"
-              style={{ width: 44, height: 44 }}
+              className="d-flex align-items-center justify-content-center rounded-4 text-white shadow-sm"
+              style={{
+                width: 48,
+                height: 48,
+                background: 'linear-gradient(135deg, #2563eb, #1d4ed8)',
+              }}
             >
               <PhoneIncoming size={22} />
             </div>
             <div>
-              <h5 className="fw-bold mb-0 text-dark">Sales Caller ID</h5>
+              <h5 className="fw-bold mb-0" style={{ letterSpacing: '-0.01em' }}>
+                Sales Caller ID
+              </h5>
               <small className="text-muted">
                 Instant 10–20s Incoming Call Popup
               </small>
@@ -241,125 +281,166 @@ export default function App() {
           </div>
 
           {result?.lookup_ms !== undefined && (
-            <span className="badge bg-white text-dark border px-3 py-2 shadow-sm d-flex align-items-center gap-1">
+            <span className="badge rounded-pill bg-white text-dark border px-3 py-2 shadow-sm d-flex align-items-center gap-1 fw-semibold">
               <Zap size={13} className="text-success" />
-              {result.lookup_ms} ms lookup
+              {result.lookup_ms} ms
             </span>
           )}
         </div>
 
         {/* Toast */}
         {toast && (
-          <div className="alert alert-success py-2 px-3 d-flex align-items-center gap-2 shadow-sm">
+          <div
+            className="alert alert-success border-0 rounded-3 py-2 px-3 d-flex align-items-center gap-2 shadow-sm mb-3"
+            style={{ backgroundColor: '#dcfce7', color: '#166534' }}
+          >
             <CheckCircle2 size={16} />
-            <span>{toast}</span>
+            <span className="fw-medium small">{toast}</span>
           </div>
         )}
 
-        {/* Tabs */}
-        <ul className="nav nav-pills nav-fill bg-white p-1 rounded-3 shadow-sm mb-3">
-          <li className="nav-item">
-            <button
-              className={`nav-link d-flex align-items-center justify-content-center gap-2 fw-semibold ${
-                activeTab === 'lookup' ? 'active' : 'text-secondary'
-              }`}
-              onClick={() => setActiveTab('lookup')}
-            >
-              <PhoneCall size={16} />
-              Call Lookup
-            </button>
-          </li>
-          <li className="nav-item">
-            <button
-              className={`nav-link d-flex align-items-center justify-content-center gap-2 fw-semibold ${
-                activeTab === 'leads' ? 'active' : 'text-secondary'
-              }`}
-              onClick={() => setActiveTab('leads')}
-            >
-              <Users size={16} />
-              All Leads
-            </button>
-          </li>
-        </ul>
+        {/* Navigation Pills */}
+        <div className="bg-white p-1 rounded-4 shadow-sm border d-flex gap-1 mb-3">
+          <button
+            className={`btn flex-fill rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border-0 ${
+              activeTab === 'lookup'
+                ? 'btn-primary shadow-sm'
+                : 'bg-transparent text-secondary'
+            }`}
+            onClick={() => setActiveTab('lookup')}
+          >
+            <PhoneCall size={16} />
+            Call Lookup
+          </button>
+          <button
+            className={`btn flex-fill rounded-3 py-2 fw-semibold d-flex align-items-center justify-content-center gap-2 border-0 ${
+              activeTab === 'leads'
+                ? 'btn-primary shadow-sm'
+                : 'bg-transparent text-secondary'
+            }`}
+            onClick={() => setActiveTab('leads')}
+          >
+            <Users size={16} />
+            All Leads
+          </button>
+        </div>
 
-        {/* Call Lookup Tab */}
+        {/* Call Lookup Panel */}
         {activeTab === 'lookup' && (
-          <div className="card border-0 shadow-sm rounded-3 mb-3">
-            <div className="card-body p-3 p-md-4">
+          <div className="card border-0 shadow-sm rounded-4 mb-3">
+            <div className="card-body p-4">
+              <label className="form-label small fw-semibold text-muted text-uppercase mb-2">
+                Incoming Phone Number
+              </label>
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
                   lookupNumber(phoneInput)
                 }}
-                className="d-flex gap-2"
+                className="d-flex flex-column flex-sm-row gap-2"
               >
                 <input
                   type="text"
-                  className="form-control form-control-lg"
-                  placeholder="Enter caller phone number..."
+                  className="form-control form-control-lg rounded-3 bg-light border-0 px-3"
+                  placeholder="e.g. +91 98470 11223"
                   value={phoneInput}
                   onChange={(e) => setPhoneInput(e.target.value)}
                 />
                 <button
                   type="submit"
-                  className="btn btn-primary btn-lg px-4 fw-semibold text-nowrap"
+                  className="btn btn-primary btn-lg rounded-3 px-4 fw-semibold text-nowrap d-flex align-items-center justify-content-center gap-2"
                   disabled={loading}
                 >
+                  <PhoneIncoming size={18} />
                   {loading ? 'Checking...' : 'Simulate Call'}
                 </button>
               </form>
 
-              <div className="d-flex flex-wrap align-items-center gap-2 mt-3">
-                <small className="text-muted me-1">Quick test:</small>
+              <div className="d-flex flex-wrap align-items-center gap-2 mt-3 pt-1">
+                <small className="text-muted fw-medium me-1">Quick test:</small>
                 <button
                   type="button"
-                  className="btn btn-outline-primary btn-sm"
+                  className="btn btn-sm rounded-pill px-3 fw-medium"
+                  style={{
+                    backgroundColor: '#eff6ff',
+                    color: '#1d4ed8',
+                    border: '1px solid #bfdbfe',
+                  }}
                   onClick={() => lookupNumber('9847011223')}
                 >
-                  Rahul (With History)
+                  Rahul · Seminar
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline-secondary btn-sm"
+                  className="btn btn-sm rounded-pill px-3 fw-medium"
+                  style={{
+                    backgroundColor: '#f8fafc',
+                    color: '#334155',
+                    border: '1px solid #cbd5e1',
+                  }}
                   onClick={() => lookupNumber('9447144556')}
                 >
-                  Sneha (Minimal)
+                  Sneha · Ads
                 </button>
                 <button
                   type="button"
-                  className="btn btn-outline-success btn-sm"
+                  className="btn btn-sm rounded-pill px-3 fw-medium"
+                  style={{
+                    backgroundColor: '#ecfdf5',
+                    color: '#047857',
+                    border: '1px solid #a7f3d0',
+                  }}
                   onClick={() => lookupNumber(makeRandomUnknownPhone())}
                 >
-                  Unknown / New
+                  + Unknown / New
                 </button>
               </div>
 
               {error && (
-                <div className="alert alert-danger mt-3 mb-0 py-2 small">
+                <div className="alert alert-danger border-0 rounded-3 mt-3 mb-0 py-2 small">
                   {error}
                 </div>
               )}
 
-              {/* Re-open popup shortcut if user closed it */}
               {result && !showPopup && (
-                <div className="mt-3 pt-3 border-top d-flex align-items-center justify-content-between">
-                  <small className="text-muted">
-                    Last call checked:{' '}
-                    <strong className="text-dark">
+                <div className="mt-4 pt-3 border-top d-flex align-items-center justify-content-between gap-2">
+                  <div className="d-flex align-items-center gap-2">
+                    <div
+                      className="rounded-circle d-flex align-items-center justify-content-center fw-bold small text-white"
+                      style={{
+                        width: 34,
+                        height: 34,
+                        backgroundColor:
+                          result.status === 'existing' ? '#2563eb' : '#10b981',
+                      }}
+                    >
                       {result.status === 'existing'
-                        ? result.lead?.name
-                        : result.phone_raw}
-                    </strong>
-                  </small>
+                        ? getInitials(result.lead?.name)
+                        : '?'}
+                    </div>
+                    <div>
+                      <div className="fw-semibold small lh-sm">
+                        {result.status === 'existing'
+                          ? result.lead?.name
+                          : result.phone_raw}
+                      </div>
+                      <small className="text-muted">
+                        {result.status === 'existing'
+                          ? result.lead?.pipeline_source_display ||
+                            result.lead?.pipeline_source
+                          : 'New Caller'}
+                      </small>
+                    </div>
+                  </div>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-primary"
+                    className="btn btn-sm btn-outline-primary rounded-pill px-3 fw-medium"
                     onClick={() => {
                       setShowPopup(true)
                       startRingTimer()
                     }}
                   >
-                    Show Popup Again
+                    Open Popup
                   </button>
                 </div>
               )}
@@ -367,57 +448,105 @@ export default function App() {
           </div>
         )}
 
-        {/* All Leads Tab */}
+        {/* All Leads Panel */}
         {activeTab === 'leads' && (
-          <div className="card border-0 shadow-sm rounded-3">
-            <div className="card-body p-3 p-md-4">
+          <div className="card border-0 shadow-sm rounded-4">
+            <div className="card-body p-4">
               <form
                 onSubmit={(e) => {
                   e.preventDefault()
                   fetchAllLeads(leadSearch)
                 }}
-                className="input-group mb-3"
+                className="d-flex gap-2 mb-3"
               >
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Search by name or phone..."
-                  value={leadSearch}
-                  onChange={(e) => setLeadSearch(e.target.value)}
-                />
-                <button className="btn btn-outline-primary" type="submit">
-                  <Search size={16} />
+                <div className="input-group">
+                  <span className="input-group-text bg-light border-0 rounded-start-3">
+                    <Search size={16} className="text-muted" />
+                  </span>
+                  <input
+                    type="text"
+                    className="form-control bg-light border-0 rounded-end-3"
+                    placeholder="Search leads by name or phone..."
+                    value={leadSearch}
+                    onChange={(e) => setLeadSearch(e.target.value)}
+                  />
+                </div>
+                <button className="btn btn-primary rounded-3 px-3" type="submit">
+                  Search
                 </button>
               </form>
 
               {leadsLoading ? (
-                <p className="text-muted small mb-0">Loading leads...</p>
+                <p className="text-muted small mb-0 text-center py-3">
+                  Loading leads...
+                </p>
               ) : allLeads.length === 0 ? (
-                <p className="text-muted small mb-0">No leads found.</p>
+                <p className="text-muted small mb-0 text-center py-3">
+                  No leads found.
+                </p>
               ) : (
-                <div className="list-group list-group-flush">
-                  {allLeads.map((lead) => (
-                    <button
-                      key={lead.id}
-                      type="button"
-                      className="list-group-item list-group-item-action d-flex align-items-center justify-content-between px-2 py-3"
-                      onClick={() => {
-                        setActiveTab('lookup')
-                        lookupNumber(lead.phone_normalized || lead.phone_raw)
-                      }}
-                    >
-                      <div>
-                        <div className="fw-semibold text-dark">{lead.name}</div>
-                        <small className="text-muted">
-                          {lead.phone_raw}
-                          {lead.location ? ` · ${lead.location}` : ''}
-                        </small>
+                <div className="d-flex flex-column gap-2">
+                  {allLeads.map((lead) => {
+                    const st = getPipelineStyle(
+                      lead.pipeline_source_display || lead.pipeline_source
+                    )
+                    return (
+                      <div
+                        key={lead.id}
+                        className="d-flex align-items-center justify-content-between p-3 rounded-3 border bg-white"
+                      >
+                        <div className="d-flex align-items-center gap-3">
+                          <div
+                            className="rounded-circle d-flex align-items-center justify-content-center fw-bold small"
+                            style={{
+                              width: 40,
+                              height: 40,
+                              backgroundColor: st.bg,
+                              color: st.color,
+                              border: `1px solid ${st.border}`,
+                            }}
+                          >
+                            {getInitials(lead.name)}
+                          </div>
+                          <div>
+                            <div className="fw-semibold text-dark lh-sm">
+                              {lead.name}
+                            </div>
+                            <small className="text-muted">
+                              {lead.phone_raw}
+                              {lead.location ? ` · ${lead.location}` : ''}
+                            </small>
+                          </div>
+                        </div>
+
+                        <div className="d-flex align-items-center gap-2">
+                          <span
+                            className="badge rounded-pill px-2 py-1 d-none d-sm-inline"
+                            style={{
+                              backgroundColor: st.bg,
+                              color: st.color,
+                              border: `1px solid ${st.border}`,
+                            }}
+                          >
+                            {lead.pipeline_source_display ||
+                              lead.pipeline_source}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-outline-primary rounded-pill px-3 d-flex align-items-center gap-1"
+                            onClick={() => {
+                              setActiveTab('lookup')
+                              lookupNumber(
+                                lead.phone_normalized || lead.phone_raw
+                              )
+                            }}
+                          >
+                            <PhoneCall size={13} /> Call
+                          </button>
+                        </div>
                       </div>
-                      <span className="badge bg-primary-subtle text-primary">
-                        {lead.pipeline_source_display || lead.pipeline_source}
-                      </span>
-                    </button>
-                  ))}
+                    )
+                  })}
                 </div>
               )}
             </div>
@@ -425,12 +554,13 @@ export default function App() {
         )}
       </div>
 
-      {/* INCOMING CALL POPUP OVERLAY (10-20s Ringing Window) */}
+      {/* INCOMING CALL POPUP OVERLAY (10–20s Ringing Window) */}
       {showPopup && result && (
         <div
           className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
           style={{
-            backgroundColor: 'rgba(15, 23, 42, 0.7)',
+            backgroundColor: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(6px)',
             zIndex: 1050,
             overflowY: 'auto',
           }}
@@ -438,19 +568,11 @@ export default function App() {
         >
           <div
             className="card border-0 shadow-lg rounded-4 w-100 overflow-hidden"
-            style={{ maxWidth: '520px', maxHeight: '92vh', overflowY: 'auto' }}
+            style={{ maxWidth: '500px', maxHeight: '92vh', overflowY: 'auto' }}
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Ringing Banner + Countdown Bar */}
-            <div
-              className={`px-4 py-3 text-white ${
-                result.status === 'new'
-                  ? 'bg-success'
-                  : timerUrgent
-                  ? 'bg-danger'
-                  : 'bg-primary'
-              }`}
-            >
+            {/* Dynamic Ringing Banner */}
+            <div className="px-4 pt-3 pb-3 text-white" style={{ background: bannerColor }}>
               <div className="d-flex align-items-center justify-content-between">
                 <div className="d-flex align-items-center gap-2">
                   {result.status === 'new' ? (
@@ -458,36 +580,37 @@ export default function App() {
                   ) : (
                     <PhoneIncoming size={18} />
                   )}
-                  <span className="fw-semibold small text-uppercase">
+                  <span className="fw-bold small text-uppercase" style={{ letterSpacing: '0.04em' }}>
                     {result.status === 'new'
-                      ? 'Incoming Call · NEW CALLER'
-                      : 'Incoming Call · Existing Lead'}
+                      ? 'Incoming Call · NEW'
+                      : 'Incoming Call'}
                   </span>
                 </div>
 
                 <div className="d-flex align-items-center gap-2">
-                  <span className="badge bg-white text-dark fw-semibold px-2 py-1 d-flex align-items-center gap-1">
+                  <span className="badge rounded-pill bg-white text-dark fw-semibold px-3 py-1 d-flex align-items-center gap-1 shadow-sm">
                     <Clock size={12} />
-                    {ringTimer > 0 ? `Ringing ${ringTimer}s` : 'Missed / Ended'}
+                    {ringTimer > 0 ? `Ringing ${ringTimer}s` : 'Call Ended'}
                   </span>
                   <button
                     type="button"
-                    className="btn btn-sm btn-light rounded-circle p-1 d-flex align-items-center justify-content-center"
+                    className="btn btn-sm btn-light rounded-circle p-1 d-flex align-items-center justify-content-center border-0"
+                    style={{ width: 28, height: 28 }}
                     onClick={closePopup}
                     aria-label="Close popup"
                   >
-                    <X size={16} />
+                    <X size={15} />
                   </button>
                 </div>
               </div>
 
-              {/* 20s Progress Bar */}
+              {/* 20s Countdown Progress Bar */}
               <div
-                className="progress mt-2"
-                style={{ height: '5px', backgroundColor: 'rgba(255,255,255,0.3)' }}
+                className="rounded-pill mt-3 overflow-hidden"
+                style={{ height: 5, backgroundColor: 'rgba(255,255,255,0.28)' }}
               >
                 <div
-                  className="progress-bar bg-white"
+                  className="bg-white h-100 rounded-pill"
                   style={{ width: `${timerPct}%`, transition: 'width 1s linear' }}
                 />
               </div>
@@ -497,106 +620,158 @@ export default function App() {
             <div className="card-body p-4">
               {result.status === 'existing' ? (
                 <>
-                  {/* Caller Header */}
-                  <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
-                    <div className="d-flex align-items-center gap-2">
-                      <span className="badge bg-primary px-2 py-1">
-                        {result.lead.pipeline_source_display ||
-                          result.lead.pipeline_source}
-                      </span>
-                      <span className="text-muted small">
-                        {result.lead.phone_raw}
-                      </span>
+                  {/* Caller Identity */}
+                  <div className="d-flex align-items-center justify-content-between gap-3 mb-3">
+                    <div className="d-flex align-items-center gap-3">
+                      <div
+                        className="rounded-circle d-flex align-items-center justify-content-center fw-bold fs-5 flex-shrink-0"
+                        style={{
+                          width: 54,
+                          height: 54,
+                          backgroundColor: pStyle.bg,
+                          color: pStyle.color,
+                          border: `2px solid ${pStyle.border}`,
+                        }}
+                      >
+                        {getInitials(result.lead.name)}
+                      </div>
+                      <div>
+                        <h4 className="fw-bold mb-0 lh-sm text-dark">
+                          {result.lead.name}
+                        </h4>
+                        <div className="text-muted small">
+                          {result.lead.phone_raw}
+                        </div>
+                      </div>
                     </div>
+
                     {result.lookup_ms !== undefined && (
-                      <span className="badge bg-light text-dark border small">
+                      <span className="badge rounded-pill bg-light text-dark border px-2 py-1 small">
                         <Zap size={11} className="text-success me-1" />
                         {result.lookup_ms} ms
                       </span>
                     )}
                   </div>
 
-                  <h4 className="fw-bold text-dark mb-1">{result.lead.name}</h4>
-                  <div className="d-flex flex-wrap gap-3 text-muted small mb-3">
-                    {result.lead.location && (
-                      <span className="d-flex align-items-center gap-1">
-                        <MapPin size={14} /> {result.lead.location}
-                      </span>
-                    )}
-                    {result.lead.assigned_agent && (
-                      <span className="d-flex align-items-center gap-1">
-                        <UserCheck size={14} /> Handled by:{' '}
-                        <strong className="text-dark">
-                          {result.lead.assigned_agent}
-                        </strong>
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Quick Opener */}
-                  <div className="p-3 rounded-3 bg-primary-subtle text-primary-emphasis small mb-3 d-flex align-items-start gap-2">
-                    <Sparkles size={16} className="flex-shrink-0 mt-1" />
-                    <div>
-                      <strong>Quick Opener:</strong> Greet as{' '}
-                      {result.lead.name}
-                      {result.lead.location ? ` from ${result.lead.location}` : ''}
-                      {' — '}came via{' '}
-                      {result.lead.pipeline_source_display ||
-                        result.lead.pipeline_source}
-                      {result.lead.assigned_agent
-                        ? `, previously handled by ${result.lead.assigned_agent}.`
-                        : '.'}
+                  {/* At-a-glance Source / Location / Agent */}
+                  <div className="row g-2 mb-3">
+                    <div className="col-4">
+                      <div
+                        className="rounded-3 p-2 h-100"
+                        style={{
+                          backgroundColor: pStyle.bg,
+                          border: `1px solid ${pStyle.border}`,
+                        }}
+                      >
+                        <div
+                          className="small fw-medium d-flex align-items-center gap-1"
+                          style={{ color: pStyle.color, fontSize: '0.72rem' }}
+                        >
+                          <Layers size={11} /> Source
+                        </div>
+                        <div
+                          className="fw-bold small text-truncate"
+                          style={{ color: pStyle.color }}
+                        >
+                          {result.lead.pipeline_source_display ||
+                            result.lead.pipeline_source}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-4">
+                      <div className="rounded-3 p-2 bg-light border h-100">
+                        <div
+                          className="small text-muted d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.72rem' }}
+                        >
+                          <MapPin size={11} /> Location
+                        </div>
+                        <div className="fw-semibold small text-dark text-truncate">
+                          {result.lead.location || '—'}
+                        </div>
+                      </div>
+                    </div>
+                    <div className="col-4">
+                      <div className="rounded-3 p-2 bg-light border h-100">
+                        <div
+                          className="small text-muted d-flex align-items-center gap-1"
+                          style={{ fontSize: '0.72rem' }}
+                        >
+                          <UserCheck size={11} /> Agent
+                        </div>
+                        <div className="fw-semibold small text-dark text-truncate">
+                          {result.lead.assigned_agent || '—'}
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Parents Info */}
+                  {/* Quick Opener */}
+                  <div
+                    className="rounded-3 p-3 small mb-3 d-flex align-items-start gap-2"
+                    style={{
+                      backgroundColor: '#eff6ff',
+                      borderLeft: '4px solid #2563eb',
+                      color: '#1e3a8a',
+                    }}
+                  >
+                    <Sparkles size={16} className="flex-shrink-0 mt-1" />
+                    <div>
+                      <strong>Say this:</strong> “Hi {result.lead.name}
+                      {result.lead.location ? ` from ${result.lead.location}` : ''}
+                      , calling back regarding your{' '}
+                      {result.lead.pipeline_source_display ||
+                        result.lead.pipeline_source}{' '}
+                      enquiry
+                      {result.lead.assigned_agent
+                        ? ` (with ${result.lead.assigned_agent})`
+                        : ''}
+                      .”
+                    </div>
+                  </div>
+
+                  {/* Parents Row */}
                   {(result.lead.father_name || result.lead.mother_name) && (
-                    <div className="row g-2 mb-3">
+                    <div className="d-flex flex-wrap gap-2 mb-3">
                       {result.lead.father_name && (
-                        <div className="col-6">
-                          <div className="border rounded-2 px-3 py-2 small bg-light">
-                            <span className="text-muted">Father: </span>
-                            <strong className="text-dark">
-                              {result.lead.father_name}
-                            </strong>
-                          </div>
-                        </div>
+                        <span className="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal d-flex align-items-center gap-1">
+                          <HeartHandshake size={12} className="text-muted" />
+                          <span className="text-muted">Father:</span>
+                          <strong>{result.lead.father_name}</strong>
+                        </span>
                       )}
                       {result.lead.mother_name && (
-                        <div className="col-6">
-                          <div className="border rounded-2 px-3 py-2 small bg-light">
-                            <span className="text-muted">Mother: </span>
-                            <strong className="text-dark">
-                              {result.lead.mother_name}
-                            </strong>
-                          </div>
-                        </div>
+                        <span className="badge rounded-pill bg-light text-dark border px-3 py-2 fw-normal d-flex align-items-center gap-1">
+                          <HeartHandshake size={12} className="text-muted" />
+                          <span className="text-muted">Mother:</span>
+                          <strong>{result.lead.mother_name}</strong>
+                        </span>
                       )}
                     </div>
                   )}
 
-                  {/* Recent Call History */}
+                  {/* Recent History */}
                   <div className="mb-3">
-                    <h6 className="fw-semibold small text-dark d-flex align-items-center gap-1 mb-2">
-                      <Clock size={14} /> Recent Call History
-                    </h6>
+                    <div className="fw-semibold small text-dark d-flex align-items-center gap-1 mb-2">
+                      <Clock size={14} className="text-muted" /> Recent History
+                    </div>
                     {!result.recent_interactions ||
                     result.recent_interactions.length === 0 ? (
-                      <p className="text-muted small mb-0">
+                      <div className="rounded-3 bg-light border px-3 py-2 small text-muted">
                         No past call notes yet.
-                      </p>
+                      </div>
                     ) : (
-                      <div className="list-group">
+                      <div className="d-flex flex-column gap-2">
                         {result.recent_interactions.map((note) => (
                           <div
                             key={note.id}
-                            className="list-group-item px-3 py-2 small"
+                            className="rounded-3 bg-light border px-3 py-2 small"
                           >
-                            <div className="d-flex justify-content-between mb-1">
-                              <strong className="text-dark">
+                            <div className="d-flex justify-content-between align-items-center mb-1">
+                              <span className="fw-semibold text-dark">
                                 {note.agent_name}
-                              </strong>
-                              <span className="text-muted">
+                              </span>
+                              <span className="text-muted" style={{ fontSize: '0.75rem' }}>
                                 {formatDate(note.created_at)}
                               </span>
                             </div>
@@ -607,16 +782,17 @@ export default function App() {
                     )}
                   </div>
 
-                  {/* Add Post-Call Note */}
+                  {/* Quick Post-Call Note */}
                   <form onSubmit={handleSaveNote} className="border-top pt-3">
                     <div className="fw-semibold small text-dark d-flex align-items-center gap-1 mb-2">
-                      <MessageSquarePlus size={14} /> Add Post-Call Note
+                      <MessageSquarePlus size={14} className="text-primary" />
+                      Add Post-Call Note
                     </div>
                     <div className="row g-2 mb-2">
                       <div className="col-4">
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           placeholder="Agent"
                           value={noteAgent}
                           onChange={(e) => setNoteAgent(e.target.value)}
@@ -625,7 +801,7 @@ export default function App() {
                       <div className="col-8">
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0"
                           placeholder="What did you discuss?"
                           value={noteText}
                           onChange={(e) => setNoteText(e.target.value)}
@@ -633,20 +809,20 @@ export default function App() {
                         />
                       </div>
                     </div>
-                    <div className="d-flex gap-2">
+                    <div className="d-flex align-items-center gap-2">
                       <button
                         type="submit"
-                        className="btn btn-primary btn-sm px-3"
+                        className="btn btn-primary btn-sm rounded-pill px-3 fw-semibold"
                         disabled={noteSaving}
                       >
-                        {noteSaving ? 'Saving...' : 'Save Call Note'}
+                        {noteSaving ? 'Saving...' : 'Save Note'}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-outline-secondary btn-sm ms-auto d-flex align-items-center gap-1"
+                        className="btn btn-outline-secondary btn-sm rounded-pill px-3 ms-auto d-flex align-items-center gap-1"
                         onClick={closePopup}
                       >
-                        <PhoneOff size={14} /> Dismiss
+                        <PhoneOff size={13} /> Dismiss
                       </button>
                     </div>
                   </form>
@@ -654,65 +830,78 @@ export default function App() {
               ) : (
                 <>
                   {/* NEW CALLER VIEW */}
-                  <div className="text-center mb-3">
-                    <span className="badge bg-success-subtle text-success fs-6 px-3 py-2 mb-2">
-                      NEW CALLER
-                    </span>
-                    <h5 className="fw-bold mb-1">{result.phone_raw}</h5>
+                  <div className="text-center mb-4">
+                    <div
+                      className="rounded-circle d-inline-flex align-items-center justify-content-center fw-bold fs-4 mb-2"
+                      style={{
+                        width: 58,
+                        height: 58,
+                        backgroundColor: '#ecfdf5',
+                        color: '#059669',
+                        border: '2px solid #a7f3d0',
+                      }}
+                    >
+                      NEW
+                    </div>
+                    <h4 className="fw-bold mb-1">{result.phone_raw}</h4>
                     <p className="text-muted small mb-0">
-                      Not in database yet — save details after the call.
+                      First-time caller — save details after speaking.
                     </p>
                   </div>
 
                   <form onSubmit={handleSaveNewLead}>
                     <div className="row g-2">
                       <div className="col-6">
-                        <label className="form-label small mb-1">Name *</label>
+                        <label className="form-label small fw-medium mb-1">
+                          Full Name *
+                        </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
                           value={newName}
                           onChange={(e) => setNewName(e.target.value)}
                           required
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small mb-1">Location</label>
+                        <label className="form-label small fw-medium mb-1">
+                          Location
+                        </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
                           value={newLocation}
                           onChange={(e) => setNewLocation(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small mb-1">
+                        <label className="form-label small fw-medium mb-1">
                           Father&apos;s Name
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
                           value={newFatherName}
                           onChange={(e) => setNewFatherName(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small mb-1">
+                        <label className="form-label small fw-medium mb-1">
                           Mother&apos;s Name
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
                           value={newMotherName}
                           onChange={(e) => setNewMotherName(e.target.value)}
                         />
                       </div>
                       <div className="col-6">
-                        <label className="form-label small mb-1">
+                        <label className="form-label small fw-medium mb-1">
                           Source / Pipeline
                         </label>
                         <select
-                          className="form-select form-select-sm"
+                          className="form-select form-select-sm rounded-3 bg-light border-0 py-2"
                           value={newPipeline}
                           onChange={(e) => setNewPipeline(e.target.value)}
                         >
@@ -723,29 +912,29 @@ export default function App() {
                         </select>
                       </div>
                       <div className="col-6">
-                        <label className="form-label small mb-1">
+                        <label className="form-label small fw-medium mb-1">
                           Handled By
                         </label>
                         <input
                           type="text"
-                          className="form-control form-control-sm"
+                          className="form-control form-control-sm rounded-3 bg-light border-0 py-2"
                           value={newAgent}
                           onChange={(e) => setNewAgent(e.target.value)}
                         />
                       </div>
                     </div>
 
-                    <div className="d-flex gap-2 mt-3">
+                    <div className="d-flex align-items-center gap-2 mt-4">
                       <button
                         type="submit"
-                        className="btn btn-success btn-sm px-3 fw-semibold"
+                        className="btn btn-success rounded-pill px-4 fw-semibold"
                         disabled={leadSaving}
                       >
                         {leadSaving ? 'Saving...' : 'Save as New Lead'}
                       </button>
                       <button
                         type="button"
-                        className="btn btn-outline-secondary btn-sm ms-auto"
+                        className="btn btn-outline-secondary rounded-pill px-3 ms-auto"
                         onClick={closePopup}
                       >
                         Close
